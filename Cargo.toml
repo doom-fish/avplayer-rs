@@ -42,8 +42,8 @@ default = []
 async = []
 
 [dependencies]
-apple-cf = { version = ">=0.11, <0.12", default-features = false, features = ["cv", "cm"] }
-doom-fish-utils = { version = ">=0.4.1, <0.5" }
+apple-cf = { version = "0.12.0", default-features = false, features = ["cv", "cm"] }
+doom-fish-utils = { version = "0.5.0" }
 
 [dev-dependencies]
 pollster = "0.3"

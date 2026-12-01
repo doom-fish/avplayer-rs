@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Use `apple-cf` 0.12 and `doom-fish-utils` 0.5.
+
 ## [0.10.2] - 2026-12-02
 
 ### Fixed
