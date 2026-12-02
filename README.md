@@ -10,6 +10,23 @@ Safe Rust bindings for Apple's [AVFoundation playback stack](https://developer.a
 Requires macOS 12.0 or later. Interstitial event creation, playback configuration options,
 and the default rate setter return an error before macOS 13.0. The displayed pixel buffer returns `None`.
 
+## Requirements
+
+Build a macOS binary that uses this crate with a deployment target of macOS 12.0 or later. The
+Swift bridge uses Swift concurrency. Rust builds binaries for macOS 11.0 on Apple silicon and for
+macOS 10.12 on `x86_64` by default. With these targets, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswift_Concurrency.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=12.0` in
+the environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "12.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Quick start
 
 ```rust,no_run
