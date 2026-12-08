@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Use `apple-cf` 0.12 and `doom-fish-utils` 0.5.
 
+### Fixed
+
+- Interstitial event observers use the AVFoundation notification names and payload keys. Completion events read playout time from the `CMTime` dictionary.
+
 ## [0.10.2] - 2026-12-02
 
 ### Fixed
