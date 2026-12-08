@@ -1,5 +1,6 @@
 import AVPlayerABI
 import AVFoundation
+import CoreMedia
 import Foundation
 
 struct PlayerInterstitialEventInfoPayload: AVPBridge {
@@ -98,7 +99,7 @@ final class InterstitialEventMonitorObserverBox: NSObject {
         let center = NotificationCenter.default
         observers.append(
             center.addObserver(
-                forName: Notification.Name(rawValue: "AVPlayerInterstitialEventMonitorEventsDidChangeNotification"),
+                forName: AVPlayerInterstitialEventMonitor.eventsDidChangeNotification,
                 object: monitor,
                 queue: nil
             ) { [weak self] _ in
@@ -118,7 +119,7 @@ final class InterstitialEventMonitorObserverBox: NSObject {
         )
         observers.append(
             center.addObserver(
-                forName: Notification.Name(rawValue: "AVPlayerInterstitialEventMonitorCurrentEventDidChangeNotification"),
+                forName: AVPlayerInterstitialEventMonitor.currentEventDidChangeNotification,
                 object: monitor,
                 queue: nil
             ) { [weak self] _ in
@@ -136,31 +137,33 @@ final class InterstitialEventMonitorObserverBox: NSObject {
                 )
             }
         )
-        observers.append(
-            center.addObserver(
-                forName: Notification.Name(rawValue: "AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeNotification"),
-                object: monitor,
-                queue: nil
-            ) { [weak self] notification in
-                let userInfo = notification.userInfo
-                self?.send(
-                    PlayerInterstitialMonitorEventPayload(
-                        event: "asset_list_response_status_did_change",
-                        interstitialEvent: (userInfo?["AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeEventKey"] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
-                        assetListResponseStatusRaw: (userInfo?["AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeStatusKey"] as? NSNumber)?.intValue,
-                        skippableStateRaw: nil,
-                        skipControlLabel: nil,
-                        errorMessage: (userInfo?["AVPlayerInterstitialEventMonitorAssetListResponseStatusDidChangeErrorKey"] as? NSError)?.localizedDescription,
-                        playoutTime: nil,
-                        didPlayEntireEvent: nil
+        if #available(macOS 13.3, *) {
+            observers.append(
+                center.addObserver(
+                    forName: AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeNotification,
+                    object: monitor,
+                    queue: nil
+                ) { [weak self] notification in
+                    let userInfo = notification.userInfo
+                    self?.send(
+                        PlayerInterstitialMonitorEventPayload(
+                            event: "asset_list_response_status_did_change",
+                            interstitialEvent: (userInfo?[AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeEventKey] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
+                            assetListResponseStatusRaw: (userInfo?[AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeStatusKey] as? NSNumber)?.intValue,
+                            skippableStateRaw: nil,
+                            skipControlLabel: nil,
+                            errorMessage: (userInfo?[AVPlayerInterstitialEventMonitor.assetListResponseStatusDidChangeErrorKey] as? NSError)?.localizedDescription,
+                            playoutTime: nil,
+                            didPlayEntireEvent: nil
+                        )
                     )
-                )
-            }
-        )
+                }
+            )
+        }
         if #available(macOS 26.0, *) {
             observers.append(
                 center.addObserver(
-                    forName: Notification.Name(rawValue: "AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeNotification"),
+                    forName: AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeNotification,
                     object: monitor,
                     queue: nil
                 ) { [weak self] notification in
@@ -168,10 +171,10 @@ final class InterstitialEventMonitorObserverBox: NSObject {
                     self?.send(
                         PlayerInterstitialMonitorEventPayload(
                             event: "current_event_skippable_state_did_change",
-                            interstitialEvent: (userInfo?["AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeEventKey"] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
+                            interstitialEvent: (userInfo?[AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeEventKey] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
                             assetListResponseStatusRaw: nil,
-                            skippableStateRaw: (userInfo?["AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeStateKey"] as? NSNumber)?.intValue,
-                            skipControlLabel: userInfo?["AVPlayerInterstitialEventMonitorCurrentEventSkippableStateDidChangeSkipControlLabelKey"] as? String,
+                            skippableStateRaw: (userInfo?[AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeStateKey] as? NSNumber)?.intValue,
+                            skipControlLabel: userInfo?[AVPlayerInterstitialEventMonitor.currentEventSkippableStateDidChangeSkipControlLabelKey] as? String,
                             errorMessage: nil,
                             playoutTime: nil,
                             didPlayEntireEvent: nil
@@ -181,7 +184,7 @@ final class InterstitialEventMonitorObserverBox: NSObject {
             )
             observers.append(
                 center.addObserver(
-                    forName: Notification.Name(rawValue: "AVPlayerInterstitialEventMonitorCurrentEventSkippedNotification"),
+                    forName: AVPlayerInterstitialEventMonitor.currentEventSkippedNotification,
                     object: monitor,
                     queue: nil
                 ) { [weak self] notification in
@@ -189,7 +192,7 @@ final class InterstitialEventMonitorObserverBox: NSObject {
                     self?.send(
                         PlayerInterstitialMonitorEventPayload(
                             event: "current_event_skipped",
-                            interstitialEvent: (userInfo?["AVPlayerInterstitialEventMonitorCurrentEventSkippedEventKey"] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
+                            interstitialEvent: (userInfo?[AVPlayerInterstitialEventMonitor.currentEventSkippedEventKey] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
                             assetListResponseStatusRaw: nil,
                             skippableStateRaw: nil,
                             skipControlLabel: nil,
@@ -202,7 +205,7 @@ final class InterstitialEventMonitorObserverBox: NSObject {
             )
             observers.append(
                 center.addObserver(
-                    forName: Notification.Name(rawValue: "AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledNotification"),
+                    forName: AVPlayerInterstitialEventMonitor.interstitialEventWasUnscheduledNotification,
                     object: monitor,
                     queue: nil
                 ) { [weak self] notification in
@@ -210,11 +213,11 @@ final class InterstitialEventMonitorObserverBox: NSObject {
                     self?.send(
                         PlayerInterstitialMonitorEventPayload(
                             event: "interstitial_event_was_unscheduled",
-                            interstitialEvent: (userInfo?["AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledEventKey"] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
+                            interstitialEvent: (userInfo?[AVPlayerInterstitialEventMonitor.interstitialEventWasUnscheduledEventKey] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
                             assetListResponseStatusRaw: nil,
                             skippableStateRaw: nil,
                             skipControlLabel: nil,
-                            errorMessage: (userInfo?["AVPlayerInterstitialEventMonitorInterstitialEventWasUnscheduledErrorKey"] as? NSError)?.localizedDescription,
+                            errorMessage: (userInfo?[AVPlayerInterstitialEventMonitor.interstitialEventWasUnscheduledErrorKey] as? NSError)?.localizedDescription,
                             playoutTime: nil,
                             didPlayEntireEvent: nil
                         )
@@ -223,22 +226,26 @@ final class InterstitialEventMonitorObserverBox: NSObject {
             )
             observers.append(
                 center.addObserver(
-                    forName: Notification.Name(rawValue: "AVPlayerInterstitialEventMonitorInterstitialEventDidFinishNotification"),
+                    forName: AVPlayerInterstitialEventMonitor.interstitialEventDidFinishNotification,
                     object: monitor,
                     queue: nil
                 ) { [weak self] notification in
                     let userInfo = notification.userInfo
-                    let playoutTime = (userInfo?["AVPlayerInterstitialEventMonitorInterstitialEventDidFinishPlayoutTimeKey"] as? NSValue).map { encodeTime($0.timeValue) }
+                    let playoutTime = (userInfo?[AVPlayerInterstitialEventMonitor.interstitialEventDidFinishPlayoutTimeKey] as? [String: Any])
+                        .flatMap { dictionary -> TimePayload? in
+                            let time = CMTimeMakeFromDictionary(dictionary as CFDictionary)
+                            return time.isValid ? encodeTime(time) : nil
+                        }
                     self?.send(
                         PlayerInterstitialMonitorEventPayload(
                             event: "interstitial_event_did_finish",
-                            interstitialEvent: (userInfo?["AVPlayerInterstitialEventMonitorInterstitialEventDidFinishEventKey"] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
+                            interstitialEvent: (userInfo?[AVPlayerInterstitialEventMonitor.interstitialEventDidFinishEventKey] as? AVPlayerInterstitialEvent).map(encodeInterstitialEventSummary),
                             assetListResponseStatusRaw: nil,
                             skippableStateRaw: nil,
                             skipControlLabel: nil,
                             errorMessage: nil,
                             playoutTime: playoutTime,
-                            didPlayEntireEvent: (userInfo?["AVPlayerInterstitialEventMonitorInterstitialEventDidFinishDidPlayEntireEventKey"] as? NSNumber)?.boolValue
+                            didPlayEntireEvent: (userInfo?[AVPlayerInterstitialEventMonitor.interstitialEventDidFinishDidPlayEntireEventKey] as? NSNumber)?.boolValue
                         )
                     )
                 }
