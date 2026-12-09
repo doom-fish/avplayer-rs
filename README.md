@@ -55,7 +55,7 @@ Enable the `async` Cargo feature for executor-agnostic `Future` wrappers around
 `AVFoundation`'s `async throws` and completion-handler APIs:
 
 ```toml
-avplayer = { version = "0.10", features = ["async"] }
+avplayer = { version = "0.11", features = ["async"] }
 ```
 
 ```rust,no_run
@@ -137,7 +137,7 @@ Async completion results transfer ownership to Rust.
 Raw FFI symbols with an `_json` suffix now use `_value`.
 Raw string parameters and results also use `ffi::AVPValue`.
 The callback types are `ValueCallback`, `BoolValueCallback`, and `ValueObjectsCallback`.
-These raw ABI changes require both sides to use version `0.10`.
+These raw ABI changes first appeared in version `0.10`.
 
 `PropertyValue` supports null, booleans, signed integers, unsigned integers, real numbers, strings, byte buffers, arrays, and dictionaries.
 It replaces the generic value type in `PlayerInterstitialEventInfo`.
