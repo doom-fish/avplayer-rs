@@ -7,9 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-09
+
 ### Changed
 
-- Use `apple-cf` 0.12 and `doom-fish-utils` 0.5.
+- Public sample buffer and pixel buffer types use `apple-cf` 0.12.
+- Require `doom-fish-utils` 0.5.
 
 ### Fixed
 
