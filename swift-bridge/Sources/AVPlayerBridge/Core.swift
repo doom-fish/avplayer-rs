@@ -487,7 +487,7 @@ final class AVPOnceFlag: @unchecked Sendable {
 
 final class AVPQueueToken {}
 
-private let avpQueueKey = DispatchSpecificKey<AVPQueueToken>()
+private nonisolated(unsafe) let avpQueueKey = DispatchSpecificKey<AVPQueueToken>()
 
 func avpIsCurrentQueue(_ queue: DispatchQueue?) -> Bool {
     guard let queue else { return Thread.isMainThread }

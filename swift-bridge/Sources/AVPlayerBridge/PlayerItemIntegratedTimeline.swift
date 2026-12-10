@@ -259,16 +259,25 @@ public func av_player_item_integrated_timeline_seek_to_time(
         outErrorMessage?.pointee = ffiString(message)
         return AVP_INVALID_ARGUMENT
     }
+    final class SeekBox: @unchecked Sendable {
+        let lock = NSLock()
+        var success = false
+    }
     let semaphore = DispatchSemaphore(value: 0)
-    var success = false
+    let box = SeekBox()
     timeline.seek(to: time, toleranceBefore: before, toleranceAfter: after) { didSeek in
-        success = didSeek
+        box.lock.lock()
+        box.success = didSeek
+        box.lock.unlock()
         semaphore.signal()
     }
     guard semaphore.wait(timeout: .now() + .seconds(10)) == .success else {
         outErrorMessage?.pointee = ffiString("timed out waiting for integrated timeline seek(to:) completion")
         return AVP_OPERATION_FAILED
     }
+    box.lock.lock()
+    let success = box.success
+    box.lock.unlock()
     outSuccess?.pointee = success
     return AVP_OK
 }
@@ -289,16 +298,25 @@ public func av_player_item_integrated_timeline_seek_to_date(
         outErrorMessage?.pointee = ffiString("invalid ISO-8601 date string")
         return AVP_INVALID_ARGUMENT
     }
+    final class SeekBox: @unchecked Sendable {
+        let lock = NSLock()
+        var success = false
+    }
     let semaphore = DispatchSemaphore(value: 0)
-    var success = false
+    let box = SeekBox()
     timeline.seek(to: date) { didSeek in
-        success = didSeek
+        box.lock.lock()
+        box.success = didSeek
+        box.lock.unlock()
         semaphore.signal()
     }
     guard semaphore.wait(timeout: .now() + .seconds(10)) == .success else {
         outErrorMessage?.pointee = ffiString("timed out waiting for integrated timeline seek(to:) completion")
         return AVP_OPERATION_FAILED
     }
+    box.lock.lock()
+    let success = box.success
+    box.lock.unlock()
     outSuccess?.pointee = success
     return AVP_OK
 }

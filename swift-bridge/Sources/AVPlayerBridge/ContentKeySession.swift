@@ -710,21 +710,31 @@ public func av_content_key_request_make_streaming_content_key_request_data_value
             try avpDecodeValue($0, as: ContentKeyRequestOptionsPayload.self)
         }
         let options = try avpContentKeyRequestOptions(from: optionsPayload)
+        final class KeyDataOutcome: @unchecked Sendable {
+            let lock = NSLock()
+            var data: Data?
+            var error: Error?
+        }
         let semaphore = DispatchSemaphore(value: 0)
-        var returnedData: Data?
-        var returnedError: Error?
+        let outcome = KeyDataOutcome()
         request.makeStreamingContentKeyRequestData(
             forApp: appIdentifier,
             contentIdentifier: contentIdentifier,
             options: options
         ) { data, error in
-            returnedData = data
-            returnedError = error
+            outcome.lock.lock()
+            outcome.data = data
+            outcome.error = error
+            outcome.lock.unlock()
             semaphore.signal()
         }
         if semaphore.wait(timeout: .now() + .seconds(30)) == .timedOut {
             throw BridgeError.message("timed out waiting for streaming content-key request data")
         }
+        outcome.lock.lock()
+        let returnedData = outcome.data
+        let returnedError = outcome.error
+        outcome.lock.unlock()
         if let returnedError {
             throw returnedError
         }
